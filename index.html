@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GRIND &amp; FRY — Der Riss im Keller</title>
+    <script type="module" crossorigin src="./assets/index-DM44dRMf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BmlfkqNz.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+    <div id="crt-overlay"></div>
+    <div id="grain-overlay"></div>
+    <div id="floating-layer"></div>
+
+    <!-- Akte #047 / Lore -->
+    <div id="lore-modal" class="hidden">
+      <div class="lore-card">
+        <div class="lore-tag">AKTE #047 · SCHLACHTHOF-KELLER SEKTOR B · STRENG VERTRAULICH</div>
+        <h1>Der Riss im Schlachthof-Keller · 1998</h1>
+        <div class="lore-tabs" role="tablist">
+          <button class="lore-tab active" data-lore-tab="akte" role="tab">Akte &amp; Funk</button>
+          <button class="lore-tab" data-lore-tab="lexikon" role="tab">Hühner-Lexikon</button>
+          <button class="lore-tab" data-lore-tab="rekorde" role="tab">Rekorde</button>
+        </div>
+        <div class="lore-scroll">
+          <div class="lore-pane" data-lore-pane="akte">
+          <p>
+            Bei illegalen Umbauarbeiten unter einer bankrotten Imbisskette hast du versehentlich ein
+            <b>1,8 Meter breites Loch in ein Paralleluniversum</b> gestemmt.
+          </p>
+          <p>
+            Aus der violetten Spalte riecht es nach Ozon und altem Frittierfett. Niemand weiß, wer
+            oder was auf der anderen Seite sitzt – aber jedes Mal, wenn ein knuspriges Hähnchen-Nugget
+            hineinfällt, spuckt der Riss <b>echtes Bargeld</b> zurück. Manchmal sogar merkwürdige
+            dimensionale Boni.
+          </p>
+          <p class="lore-goal">
+            <b>DEIN JOB:</b> Drück den roten Huhn-Knopf. Wirf sie in den Wolf. Frittier sie goldbraun.
+            Füttere das Loch. Bau die Halle immer weiter aus.
+          </p>
+          <div class="lore-archive">
+            <div class="lore-archive-title">Empfangene Riss-Funksprüche</div>
+            <div id="lore-archive-list"></div>
+          </div>
+          </div>
+          <div class="lore-pane hidden" data-lore-pane="lexikon">
+            <div class="lexikon-intro">Feldnotizen zu allem, was durch den Wolf gehen kann. Wert-Bonus wirkt auf jedes Nugget der Sorte.</div>
+            <div id="lore-lexikon"></div>
+          </div>
+          <div class="lore-pane hidden" data-lore-pane="rekorde">
+            <div id="lore-records"></div>
+          </div>
+        </div>
+        <button id="btn-close-lore" class="lore-start-btn">Schicht starten / weiter</button>
+      </div>
+    </div>
+
+    <div id="hud">
+      <!-- Top-left column: stats, radio ticker, quests -->
+      <div id="left-col">
+        <div id="top-bar">
+          <div class="stat-box main-money">
+            <span class="label">Kasse</span>
+            <span id="money-val" class="val">0.00 €</span>
+            <span id="rate-val" class="sub">0.0 €/s · 0 geopfert</span>
+          </div>
+          <div class="stat-box stamp-box">
+            <span class="label">Stempel</span>
+            <span id="stamp-val" class="val">0 ★</span>
+            <span id="next-milestone" class="sub">Nächster: 25 €</span>
+          </div>
+          <div class="stat-box room-box">
+            <span class="label">Halle</span>
+            <span id="room-val" class="val">Stufe 1 · 15×15</span>
+            <span id="buff-val" class="sub">Riss 10 %</span>
+          </div>
+          <div class="stat-box flock-box">
+            <span class="label">Stall</span>
+            <span id="flock-val" class="val">0 / 65</span>
+          </div>
+          <div class="top-btns">
+            <button id="btn-open-lore" class="util-btn" title="Akte lesen">AKTE #047</button>
+            <div class="util-row">
+              <button id="btn-music" class="util-btn" title="Musik &amp; Gesang an/aus (N)">MUSIK: AN</button>
+              <button id="btn-mute" class="util-btn" title="Alles stumm (M)">TON: AN</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lore-ticker">
+          <span class="ticker-tag">RISS-FUNK</span>
+          <span id="lore-ticker-text">„...es riecht nach verbranntem Fett und knusprigem Geflügel... wirf mehr ins Loch...“</span>
+        </div>
+
+        <!-- Active Cookie-Clicker Quests Drawer -->
+        <div id="quests-panel">
+          <div class="quests-header">
+            <span class="quests-title">AUFTRÄGE</span>
+            <span class="quests-header-right">
+              <span id="quests-count" class="quests-sub">0/16</span>
+              <button id="btn-toggle-quests" class="quests-toggle" title="Aufträge ein-/ausklappen" aria-expanded="true">−</button>
+            </span>
+          </div>
+          <div id="quests-list"></div>
+        </div>
+      </div>
+
+      <div id="rift-event-banner" class="hidden"></div>
+      <div id="placement-banner" class="hidden">
+        <b>Raster-Baumodus</b> · LMB = Einrasten · Band: LMB ziehen = Straße · R/Q/E = Drehen · ESC/RMB = Abbrechen
+      </div>
+
+      <!-- Machine Inspector -->
+      <div id="machine-inspector" class="hidden">
+        <div class="insp-header">
+          <span id="insp-title">Fleischwolf (St. 1)</span>
+          <button id="insp-close" class="insp-x" title="Schließen">×</button>
+        </div>
+        <div id="insp-desc" class="insp-sub">Tempo 100 %</div>
+        <div class="insp-actions">
+          <button id="insp-rotate" class="insp-btn">Drehen 90°</button>
+          <button id="insp-move" class="insp-btn">Neu platzieren</button>
+          <button id="insp-upgrade" class="insp-btn accent">Upgrade +15 %</button>
+          <button id="insp-slap" class="insp-btn">Klaps / Löschen</button>
+          <button id="insp-sell" class="insp-btn danger">Verkaufen</button>
+        </div>
+      </div>
+
+      <!-- Chicken Buzzer + Roulette -->
+      <div id="chicken-clicker-wrap">
+        <button id="btn-chicken-clicker" class="chicken-btn">
+          <span class="cb-main">
+            <span class="cb-title">HUHN SPAWNEN</span>
+            <span id="cb-sub" class="cb-sub">+1 / Klick · SPACE · Auto: Aus</span>
+          </span>
+        </button>
+        <button id="btn-rift-roulette" class="roulette-btn" title="Riss-Roulette: 25 % der Kasse riskieren – 55 % Treffer (3× Einsatz + Riss-Fieber), 45 % Leerkammer (Einsatz weg + 6 Ratten)">
+          <span class="rr-title">RISS-ROULETTE</span>
+          <span id="rr-sub" class="rr-sub">Ab 20 € verfügbar</span>
+        </button>
+      </div>
+
+      <div id="controls-hint">
+        <span><b>SPACE</b> Huhn</span>
+        <span><b>LMB</b> Greifen/Werfen</span>
+        <span><b>RMB</b> Maschine</span>
+        <span><b>WASD/Rad</b> Kamera</span>
+        <span><b>M</b> Ton</span>
+        <span><b>N</b> Musik</span>
+      </div>
+
+      <aside id="shop-panel">
+        <div class="shop-tabs">
+          <button class="tab-btn active" data-tab="machines"><span class="tab-txt">Bauen</span></button>
+          <button class="tab-btn" data-tab="upgrades"><span class="tab-txt">Upgrades</span></button>
+          <button class="tab-btn" data-tab="stamps"><span class="tab-txt">Stempel</span></button>
+          <button class="tab-btn" data-tab="achievements"><span class="tab-txt">Erfolge</span></button>
+        </div>
+        <div id="shop-list"></div>
+        <div class="shop-footer">
+          <button id="btn-reset" class="mini-btn danger">Speicherstand zurücksetzen</button>
+        </div>
+      </aside>
+    </div>
+
+    <div id="toast-container"></div>
+  </body>
+</html>
